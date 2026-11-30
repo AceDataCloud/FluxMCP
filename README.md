@@ -1,5 +1,7 @@
 # FluxMCP
 
+[![FluxMCP remote MCP on Glama](https://glama.ai/mcp/connectors/io.github.AceDataCloud/mcp-flux-pro/badges/score.svg)](https://glama.ai/mcp/connectors/io.github.AceDataCloud/mcp-flux-pro)
+
 <!-- mcp-name: io.github.AceDataCloud/mcp-flux-pro -->
 
 [![PyPI version](https://img.shields.io/pypi/v/mcp-flux-pro.svg)](https://pypi.org/project/mcp-flux-pro/)
