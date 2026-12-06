@@ -4,10 +4,11 @@ import json
 
 from core.client import client
 from core.server import mcp
+from core.tool_annotations import EXTERNAL_WRITE
 from core.video_types import FluxVideoRequest
 
 
-@mcp.tool()
+@mcp.tool(annotations=EXTERNAL_WRITE)
 async def flux_generate_video(request: FluxVideoRequest) -> str:
     """Generate text/image/video-to-video or enhance an owned temporary draft. Poll flux_get_task."""
     result = await client.request(

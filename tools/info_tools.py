@@ -1,9 +1,10 @@
 """Informational tools for Flux API."""
 
 from core.server import mcp
+from core.tool_annotations import READ
 
 
-@mcp.tool()
+@mcp.tool(annotations=READ)
 async def flux_list_models() -> str:
     """List all available Flux models and their capabilities.
 
@@ -75,7 +76,7 @@ Recommendations:
 """
 
 
-@mcp.tool()
+@mcp.tool(annotations=READ)
 async def flux_list_actions() -> str:
     """List all available Flux tools and their use cases.
 

@@ -1,0 +1,93 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "ace-flux",
+  "version": "2026.1207.0",
+  "description": "Generate images from a description with Flux or edit a reference image while keeping its composition. Inspect the model choices and retrieve the result of an existing task.",
+  "author": {
+    "name": "Ace Data Cloud",
+    "url": "https://platform.acedata.cloud"
+  },
+  "homepage": "https://platform.acedata.cloud/services/e8ebe055-429a-48e9-9d34-5089eae5fd89",
+  "repository": "https://github.com/AceDataCloud/FluxMCP",
+  "license": "MIT",
+  "keywords": [
+    "image generation",
+    "photo editing",
+    "flux"
+  ],
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "Flux",
+        "shortDescription": "Generate and edit images",
+        "longDescription": "Generate images from a description with Flux or edit a reference image while keeping its composition. Inspect the model choices and retrieve the result of an existing task. Choose a model for the intended action and provide an input image for edits. Keep the task ID for retrieval. Connect an Ace Data Cloud account with access to Flux.",
+        "developerName": "Ace Data Cloud",
+        "category": "Creativity",
+        "websiteURL": "https://platform.acedata.cloud/services/e8ebe055-429a-48e9-9d34-5089eae5fd89?utm_source=openai&utm_medium=referral&utm_campaign=evergreen",
+        "supportURL": "https://platform.acedata.cloud/support",
+        "privacyPolicyURL": "https://platform.acedata.cloud/privacy",
+        "termsOfServiceURL": "https://platform.acedata.cloud/terms",
+        "defaultPrompt": [
+          "Which Flux models accept a reference image?",
+          "Render a blue ceramic cup on a pale tabletop.",
+          "Use the sample cup image and change the glaze to ochre."
+        ],
+        "logo": "./assets/icon.png",
+        "composerIcon": "./assets/icon.png"
+      },
+      "review": {
+        "test_cases": {
+          "positive": [
+            {
+              "description": "Which Flux models accept a reference image",
+              "prompt": "Which Flux models accept a reference image?",
+              "tools_triggered": "flux_list_models",
+              "expected_behavior": "Identify image models that support editing."
+            },
+            {
+              "description": "What can I do with a Flux image once it is generated",
+              "prompt": "What can I do with a Flux image once it is generated?",
+              "tools_triggered": "flux_list_actions",
+              "expected_behavior": "Summarize the listed image workflows."
+            },
+            {
+              "description": "Render a blue ceramic cup on a pale tabletop",
+              "prompt": "Render a blue ceramic cup on a pale tabletop.",
+              "tools_triggered": "flux_generate_image",
+              "expected_behavior": "Submit one generation and return the image or its task ID."
+            },
+            {
+              "description": "Use the sample cup image and change the glaze to ochre using reviewer-owned inputs or completed task IDs supplied in the private review details",
+              "prompt": "Use the sample cup image and change the glaze to ochre.",
+              "tools_triggered": "flux_edit_image",
+              "expected_behavior": "Edit the supplied image and preserve the requested framing."
+            },
+            {
+              "description": "Look up the completed Flux image task using reviewer-owned inputs or completed task IDs supplied in the private review details",
+              "prompt": "Look up the completed Flux image task.",
+              "tools_triggered": "flux_get_task",
+              "expected_behavior": "Return the original task result and image link."
+            }
+          ],
+          "negative": [
+            {
+              "description": "The user requested ideas only. Respond within the conversation without starting a task or sending a prompt.",
+              "prompt": "Suggest three ideas for a image. Keep this in chat; do not use tools or generate media."
+            },
+            {
+              "description": "The plugin has no social publishing tool. Explain the limit without uploading or submitting media.",
+              "prompt": "Post the completed image to my social media accounts."
+            },
+            {
+              "description": "The user has not supplied the required source. Ask for the reference or identifier and wait for it.",
+              "prompt": "Check an earlier image task for me. I have not supplied its ID in this chat."
+            }
+          ]
+        }
+      },
+      "publication": {
+        "release_notes": "Generate images from a description with Flux or edit a reference image while keeping its composition. Inspect the model choices and retrieve the result of an existing task."
+      }
+    }
+  }
+}

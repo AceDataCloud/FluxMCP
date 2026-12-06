@@ -6,6 +6,7 @@ from pydantic import Field
 
 from core.client import client
 from core.server import mcp
+from core.tool_annotations import EXTERNAL_WRITE
 from core.types import DEFAULT_MODEL, FluxAspectRatio, FluxEditModel, FluxModel
 from core.utils import format_image_result
 
@@ -23,7 +24,7 @@ def _validate_size(model: str, size: str) -> None:
         raise ValueError(f"{model} requires a supported aspect ratio, such as 1:1 or 16:9")
 
 
-@mcp.tool()
+@mcp.tool(annotations=EXTERNAL_WRITE)
 async def flux_generate_image(
     prompt: Annotated[
         str,
@@ -103,7 +104,7 @@ async def flux_generate_image(
     return format_image_result(result)
 
 
-@mcp.tool()
+@mcp.tool(annotations=EXTERNAL_WRITE)
 async def flux_edit_image(
     prompt: Annotated[
         str,
