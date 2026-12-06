@@ -312,7 +312,7 @@ Full API documentation: [platform.acedata.cloud](https://platform.acedata.cloud?
 
 ## License
 
-MIT License — see [LICENSE](LICENSE) for details.
+MIT License — see [LICENSE](https://github.com/AceDataCloud/MCPs/blob/main/flux/LICENSE) for details.
 
 ## Links
 
