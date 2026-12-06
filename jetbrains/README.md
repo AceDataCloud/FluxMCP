@@ -1,24 +1,32 @@
-# Flux MCP — JetBrains Plugin
+# Flux MCP
 
-AI Image Generation with [Flux](https://blackforestlabs.ai) via [Model Context Protocol (MCP)](https://modelcontextprotocol.io/) for JetBrains IDEs.
+[中文上手](README.zh-CN.md)
 
-<!-- Plugin description -->
-This plugin helps you set up the MCP Flux server with JetBrains AI Assistant.
-Once configured, AI Assistant can generate and edit images with flux models
-— all powered by [Ace Data Cloud](https://platform.acedata.cloud?utm_source=jetbrains_marketplace&utm_medium=referral&utm_campaign=evergreen).
+Generate or edit images with Flux and run supported video workflows. Published by Ace Data Cloud.
 
-**6 AI Tools** — Generate and edit images with Flux models.
-<!-- Plugin description end -->
+## Install
 
-## Quick Start
+Search for **Flux MCP** under **Settings → Plugins → Marketplace** and check the publisher, Ace Data Cloud. [Marketplace lookup](https://plugins.jetbrains.com/plugin/30788). If your IDE offers no compatible release, use the gear menu’s **Install Plugin from Disk** with a trusted ZIP for this plugin.
 
-1. Install this plugin from the [JetBrains Marketplace](https://plugins.jetbrains.com/plugin/com.acedatacloud.mcp.flux)
-2. Open **Settings → Tools → Flux MCP**
-3. Enter your [Ace Data Cloud](https://platform.acedata.cloud?utm_source=jetbrains_marketplace&utm_medium=referral&utm_campaign=evergreen) API token
-4. Click **Copy Config** (STDIO or HTTP)
-5. Paste into **Settings → Tools → AI Assistant → Model Context Protocol (MCP)**
+## Connect AI Assistant over HTTP
 
-### Get your API key
+1. Open **Settings → Tools → Flux MCP**. Sign in to [Applications](https://platform.acedata.cloud/console/applications?utm_source=jetbrains_marketplace&utm_medium=referral&utm_campaign=evergreen) and copy an application key with access to this service from **General application**. Create a key if the card has none.
+2. Paste the raw value in **API Token**, click **Apply** to save it, then click **Copy HTTP Config**. The copied configuration contains your credential. Keep it in your personal IDE settings.
+3. Open **Settings → Tools → AI Assistant → Model Context Protocol (MCP)**, click **Add**, select **HTTP**, paste the configuration and save. Check that the server connects, then call the tool below in AI Assistant chat.
+
+## First use in chat
+
+First ask AI Assistant to call `flux_list_models` to confirm the server responds without starting a billable operation.
+
+After checking service access and current pricing, submit once. Ask AI Assistant to call `flux_generate_image` with `{"prompt": "A blue ceramic mug on a white table", "size": "1:1"}`. Open the finished image.
+
+If the response contains only a `task_id` or is pending, save it and call `flux_get_task` with that value in `task_id`. On timeout, query the original ID again. Open the final output on success and keep the error and ID on failure.
+
+### Local STDIO connection
+
+For a local server, install [uv](https://docs.astral.sh/uv/) and make `uvx` available to the IDE. After saving the credential, click **Copy STDIO Config**. In AI Assistant’s **Add** dialog select **STDIO** and paste the configuration to launch `mcp-flux-pro`. Choose one transport per server.
+
+## Credentials and troubleshooting
 
 <!-- BEGIN TOKEN ONBOARDING -->
 1. Open [Ace Data Cloud → Applications](https://platform.acedata.cloud/console/applications?utm_source=jetbrains_marketplace&utm_medium=referral&utm_campaign=evergreen). Sign in, or register an account first.
@@ -32,48 +40,10 @@ Confirm the application's balance can cover your first request; any trial allowa
 **Optional — separate integration key:** After setup, use **Keys / Manage Keys → Create** if you need an independently revocable key. Review **Expiration Time**, **Set Usage Limitation**, and **Allowed APIs**, then copy the new token from the key list. See the [detailed credential guide](https://platform.acedata.cloud/documents/platform-credential-create?utm_source=jetbrains_marketplace&utm_medium=referral&utm_campaign=evergreen).
 <!-- END TOKEN ONBOARDING -->
 
-### STDIO Mode (Local)
+If tools are missing, check the server status in AI Assistant and refresh its tools. For a 401, check the credential and its expiry. For a 403, check service permissions. Keep configurations containing credentials out of shared projects and screenshots.
 
-Runs the MCP server locally. Requires [uv](https://github.com/astral-sh/uv) installed.
+[Plugin source](https://github.com/AceDataCloud/FluxMCP) · [PyPI](https://pypi.org/project/mcp-flux-pro/)
 
-```json
-{
-  "mcpServers": {
-    "flux": {
-      "command": "uvx",
-      "args": ["mcp-flux-pro"],
-      "env": {
-        "ACEDATACLOUD_API_TOKEN": "your-token"
-      }
-    }
-  }
-}
-```
-
-### HTTP Mode (Remote)
-
-Connects to the hosted MCP server at `flux.mcp.acedata.cloud`. No local install needed.
-
-```json
-{
-  "mcpServers": {
-    "flux": {
-      "url": "https://flux.mcp.acedata.cloud/mcp",
-      "headers": {
-        "Authorization": "Bearer your-token"
-      }
-    }
-  }
-}
-```
-
-## Links
-
-- [Ace Data Cloud Platform](https://platform.acedata.cloud?utm_source=jetbrains_marketplace&utm_medium=referral&utm_campaign=evergreen)
-- [Documentation](https://platform.acedata.cloud/documents/flux-mcp?utm_source=jetbrains_marketplace&utm_medium=referral&utm_campaign=evergreen)
-- [PyPI Package](https://pypi.org/project/mcp-flux-pro/)
-- [Source Code](https://github.com/AceDataCloud/FluxMCP)
-
-## License
+[Service documentation](https://platform.acedata.cloud/documents/flux-mcp?utm_source=jetbrains_marketplace&utm_medium=referral&utm_campaign=evergreen) · [Server tools and configuration](../README.md) · [JetBrains MCP](https://www.jetbrains.com/help/ai-assistant/mcp.html#connect-to-an-mcp-server)
 
 MIT
