@@ -1,0 +1,16 @@
+{
+  "name": "acedatacloud-flux",
+  "owner": {
+    "name": "Ace Data Cloud"
+  },
+  "metadata": {
+    "description": "Flux for Claude through Ace Data Cloud."
+  },
+  "plugins": [
+    {
+      "name": "ace-flux",
+      "source": "./claude",
+      "description": "Create and edit images with Flux and inspect the models available for each action."
+    }
+  ]
+}
