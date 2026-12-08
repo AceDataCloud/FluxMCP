@@ -1,0 +1,24 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "flux",
+  "version": "2026.1208.0",
+  "description": "Generate or edit Flux images and create video from supported prompts or reference images.",
+  "author": {
+    "name": "Ace Data Cloud",
+    "url": "https://github.com/AceDataCloud",
+    "email": "dev@acedata.cloud"
+  },
+  "repository": "https://github.com/AceDataCloud/FluxMCP",
+  "homepage": "https://github.com/AceDataCloud/FluxMCP/tree/main/github-copilot",
+  "license": "MIT",
+  "keywords": [
+    "flux",
+    "image",
+    "copilot"
+  ],
+  "extensions": {
+    "com.github.copilot": {
+      "logo": "assets/icon.png"
+    }
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "id": "flux",
+  "package": "mcp-flux-pro",
+  "version": "2026.12.6.3",
+  "tools": [
+    "flux_list_models",
+    "flux_list_actions",
+    "flux_generate_image",
+    "flux_edit_image",
+    "flux_generate_video",
+    "flux_get_task"
+  ]
+}
