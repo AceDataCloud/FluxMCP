@@ -1,8 +1,6 @@
 # FluxMCP
 
-Using FastGPT? [Install Flux and run your first workflow](https://github.com/AceDataCloud/MCPs/blob/main/flux/fastgpt/README.md) · [中文图文教程](https://github.com/AceDataCloud/MCPs/blob/main/flux/fastgpt/README_zh_CN.md)
-
-[![FluxMCP remote MCP on Glama](https://glama.ai/mcp/connectors/io.github.AceDataCloud/mcp-flux-pro/badges/score.svg)](https://glama.ai/mcp/connectors/io.github.AceDataCloud/mcp-flux-pro)
+A [Model Context Protocol (MCP)](https://modelcontextprotocol.io/) server for AI image generation, image editing and FLUX 3 video using [Flux](https://platform.acedata.cloud?utm_source=github&utm_medium=referral&utm_campaign=evergreen) through the [AceDataCloud](https://platform.acedata.cloud?utm_source=github&utm_medium=referral&utm_campaign=evergreen) platform.
 
 <!-- mcp-name: io.github.AceDataCloud/mcp-flux-pro -->
 
@@ -13,17 +11,33 @@ Using FastGPT? [Install Flux and run your first workflow](https://github.com/Ace
 [![MCP](https://img.shields.io/badge/MCP-Compatible-green.svg)](https://modelcontextprotocol.io)
 [![Python 3.10+](https://img.shields.io/badge/python-3.10+-blue.svg)](https://www.python.org/downloads/)
 
-A [Model Context Protocol (MCP)](https://modelcontextprotocol.io/) server for AI image generation and editing using [Flux](https://platform.acedata.cloud?utm_source=github&utm_medium=referral&utm_campaign=evergreen) through the [AceDataCloud](https://platform.acedata.cloud?utm_source=github&utm_medium=referral&utm_campaign=evergreen) platform.
+[Connect](#connect-hosted-oauth-api-token-or-local-stdio) · [Tools](#tool-reference) · [Client setup](#client-setup)
 
-Generate and edit stunning AI images with Flux models (flux-dev, flux-pro, flux-kontext) directly from Claude, Cursor, or any MCP-compatible client.
+## Connect: hosted OAuth, API token, or local stdio
 
-## Use Flux in Gemini CLI
+The hosted endpoint is `https://flux.mcp.acedata.cloud/mcp`. Choose one route for the MCP client:
 
-Install the extension with `gemini extensions install https://github.com/AceDataCloud/FluxMCP`. In an interactive Gemini CLI session, run `/mcp auth flux`. Sign in to Ace Data Cloud in your browser and approve access. Return to the session and run `/mcp list` to confirm the connection.
+| Route | When to use it | Credential setup |
+|---|---|---|
+| [Hosted OAuth](#hosted-oauth-examples) | The client supports remote MCP OAuth | Add only the URL, then sign in to AceDataCloud and approve access. No token needs to be pasted into client configuration. |
+| [Hosted API token](#hosted-api-token) | The client cannot finish OAuth, or you need an explicit integration credential | Send an AceDataCloud API token in the `Authorization: Bearer …` header. Keep it in a local secret store or environment variable. |
+| [Local stdio](#local-stdio) | The client runs a local MCP process | Install `mcp-flux-pro` and pass `ACEDATACLOUD_API_TOKEN` to that process. It still calls the AceDataCloud API. |
 
-Ask Gemini to call the reference tool `flux_list_models`. Generation uses your application’s Credits. Submit once, save the task ID and retrieve the original task for the result.
+### Check before using the service
 
-To upgrade an existing installation, run `gemini extensions list`, find the installed name for this repository, then run `gemini extensions update <installed-name>` and start a new session.
+1. `https://flux.mcp.acedata.cloud/health` returning `{"status":"ok"}` checks endpoint reachability only.
+2. Confirm that the MCP client loads tools. `flux_list_models` is a reference tool; it does not verify downstream API access or balance.
+3. If you need a full API check, call `flux_generate_image` with your own valid input after reviewing [current service documentation](https://platform.acedata.cloud/documents/flux-mcp?utm_source=github&utm_medium=referral&utm_campaign=evergreen) and displayed pricing. If the result contains a task ID, call `flux_get_task` on that same ID until terminal success or failure. Do not resubmit the operation just to check progress.
+
+For **401**, check which auth route the client used and whether the token or OAuth session is valid. A **403** may mean an account permission or content moderation failure; read the returned error. Insufficient balance and downstream service failures need their own diagnosis. A listed tool or submitted task does not prove a successful result.
+
+## Verify the connection before generating
+
+After installation, discover the server's tools and call `flux_list_models` with no arguments. This reference tool returns locally defined model or action information without calling a generation API. It does **not** validate your application key, account balance, service access, or current price. Your client's Chat model can still create separate charges.
+
+To check authenticated access without creating media, query a task already owned by your application using the task-lookup tool and the **same original task ID**. If you have no existing task, stop after discovery/reference output; do not generate media just to test installation. Review [current pricing](https://platform.acedata.cloud/models?utm_source=github&utm_medium=referral&utm_campaign=evergreen) before any new generation.
+
+For missing tools, reconnect and refresh the tool list. For 401/403, check the existing application's key, service permissions, Allowed APIs, expiration and usage limit before replacing credentials. Keep a task/trace ID for other failures, never your key; do not automatically retry a paid operation.
 
 ## Features
 
@@ -47,27 +61,78 @@ To upgrade an existing installation, run `gemini extensions list`, find the inst
 | `flux_get_task` | Query the status and result of a Flux image generation task. |
 | `flux_get_tasks_batch` | Query multiple Flux image generation tasks at once. |
 
-## Verify the connection before generating
+## Available Tools
 
-After installation, discover the server's tools and call `flux_list_models` with no arguments. This reference tool returns locally defined model or action information without calling a generation API. It does **not** validate your application key, account balance, service access, or current price. Your client's Chat model can still create separate charges.
+| Tool                   | Description                                            |
+| ---------------------- | ------------------------------------------------------ |
+| `flux_generate_image`  | Generate images from text prompts with model selection |
+| `flux_edit_image`      | Edit existing images with text instructions            |
+| `flux_get_task`        | Query status of a single generation task               |
+| `flux_get_tasks_batch` | Query multiple task statuses at once                   |
+| `flux_list_models`     | List all available Flux models and capabilities        |
+| `flux_list_actions`    | Show all tools and workflow examples                   |
 
-To check authenticated access without creating media, query a task already owned by your application using the task-lookup tool and the **same original task ID**. If you have no existing task, stop after discovery/reference output; do not generate media just to test installation. Review [current pricing](https://platform.acedata.cloud/models?utm_source=github&utm_medium=referral&utm_campaign=evergreen) before any new generation.
+## Available Prompts
 
-For missing tools, reconnect and refresh the tool list. For 401/403, check the existing application's key, service permissions, Allowed APIs, expiration and usage limit before replacing credentials. Keep a task/trace ID for other failures, never your key; do not automatically retry a paid operation.
+| Prompt                        | Description                                  |
+| ----------------------------- | -------------------------------------------- |
+| `flux_image_generation_guide` | Guide for choosing the right tool and model  |
+| `flux_prompt_writing_guide`   | Best practices for writing effective prompts |
+| `flux_workflow_examples`      | Common workflow patterns and examples        |
 
-## Connect: hosted OAuth, API token, or local stdio
+## Supported Models
 
-The hosted endpoint is `https://flux.mcp.acedata.cloud/mcp`. Choose one route for the MCP client:
+| Model              | Quality | Speed  | Size Format         | Best For                |
+| ------------------ | ------- | ------ | ------------------- | ----------------------- |
+| `flux-dev`         | Good    | Fast   | Pixels (256-1440px) | Quick prototyping       |
+| `flux-pro`         | High    | Medium | Pixels (256-1440px) | Production use          |
+| `flux-kontext-pro` | High    | Medium | Aspect ratios       | Image editing           |
+| `flux-kontext-max` | Highest | Slower | Aspect ratios       | Complex editing         |
+| `flux-2-flex`      | High    | Fast   | Aspect ratios       | Flux 2 balanced quality |
+| `flux-2-pro`       | Higher  | Medium | Aspect ratios       | Flux 2 production       |
+| `flux-2-max`       | Highest | Slower | Aspect ratios       | Flux 2 maximum quality  |
+| `flux-2-klein`     | Good    | Fast   | Aspect ratios       | Flux 2 efficient output |
 
-| Route | When to use it | Credential setup |
-|---|---|---|
-| Hosted OAuth | The client supports remote MCP OAuth | Add only the URL, then sign in to AceDataCloud and approve access. No token needs to be pasted into client configuration. |
-| Hosted API token | The client cannot finish OAuth, or you need an explicit integration credential | Send an AceDataCloud API token in the `Authorization: Bearer …` header. Keep it in a local secret store or environment variable. |
-| Local stdio | The client runs a local MCP process | Install `mcp-flux-pro` and pass `ACEDATACLOUD_API_TOKEN` to that process. It still calls the AceDataCloud API. |
+### Image model constraints
 
-The hosted service advertises OAuth metadata and Dynamic Client Registration (DCR). **DCR registers the client application; it is not an API key.** OAuth signs you in and the client sends the resulting Bearer token; it may reuse or create an API credential for the account. Browser sign-in still requires an AceDataCloud account. The hosted service can be metered: review [current service documentation](https://platform.acedata.cloud/documents/flux-mcp?utm_source=github&utm_medium=referral&utm_campaign=evergreen) and displayed pricing before a real operation. Do not configure both an OAuth login and a fixed `Authorization` header for the same server.
+Use aspect ratios such as `1:1` or `16:9` for `flux-2-flex`, `flux-2-pro`, `flux-2-max`, and the Kontext models; pixel dimensions such as `1024x1024` are rejected for these models. `flux-2-klein` supports image generation only and is not an edit model.
+
+## Usage Examples
+
+### Generate an Image
+
+```
+"Generate a photorealistic mountain landscape at golden hour"
+→ flux_generate_image(prompt="...", model="flux-2-max", size="16:9")
+```
+
+### Edit an Image
+
+```
+"Add sunglasses to the person in this photo"
+→ flux_edit_image(prompt="Add sunglasses", image_url="https://...", size="1:1", model="flux-kontext-pro")
+```
+
+### Check Task Status
+
+```
+"What's the status of my generation?"
+→ flux_get_task(task_id="...")
+```
+
+## FLUX 3 video
+
+Use `flux_generate_video` with a structured `request` for `t2v`, `i2v`, `v2v` or `draft_enhance`. For example: `{"mode":"t2v","prompt":"Waves at sunset","duration":5,"resolution":"hd","generate_audio":false}`. Image mode requires `keyframes`; video mode requires `start_video`. Draft enhancement uses an owned platform `draft_task_id` and requires the temporary draft cache still to be available.
+
+Video generation uses `POST /flux/videos` with `action=generate` (default) and `mode=t2v/i2v/v2v/draft_enhance`. Each generation mode accepts its own fields. Tools return task IDs asynchronously by default; use `flux_get_task` for the final video. Set `async=false` in the request to wait synchronously.
+
+## Client setup
+
+[FastGPT](#fastgpt) · [Gemini CLI](#use-flux-in-gemini-cli) · [Glama](#glama)
 
 ### Hosted OAuth examples
+
+The hosted service advertises OAuth metadata and Dynamic Client Registration (DCR). **DCR registers the client application; it is not an API key.** After you approve access, the client sends the resulting Bearer token to the MCP server. Browser sign-in still requires an AceDataCloud account. The hosted service can be metered: review [current service documentation](https://platform.acedata.cloud/documents/flux-mcp?utm_source=github&utm_medium=referral&utm_campaign=evergreen) and displayed pricing before a real operation. Do not configure both an OAuth login and a fixed `Authorization` header for the same server.
 
 - **Claude and Claude Desktop chat:** Add a remote custom connector in `Customize → Connectors → Add custom connector`, enter `https://flux.mcp.acedata.cloud/mcp`, select sign-in, and choose **Register automatically** if Claude asks how to register its OAuth client. Complete consent. Claude Desktop's local `claude_desktop_config.json` is a separate setup. [Claude connector guide](https://support.claude.com/en/articles/11175166-get-started-with-custom-connectors-using-remote-mcp).
 - **Claude Code:** `claude mcp add --transport http --scope user flux https://flux.mcp.acedata.cloud/mcp`, then `claude mcp login flux`. Check `/mcp`. [Claude Code MCP guide](https://code.claude.com/docs/en/mcp).
@@ -191,68 +256,21 @@ For Claude Desktop local MCP, merge this entry into the file opened by its devel
 
 Keep this user-level file private. Self-hosted HTTP uses `mcp-flux-pro --transport http --port 8000`; expose it only with suitable network and TLS controls. Local execution still calls the AceDataCloud API.
 
-### Check before using the service
+### FastGPT
 
-1. `https://flux.mcp.acedata.cloud/health` returning `{"status":"ok"}` checks endpoint reachability only.
-2. Confirm that the MCP client loads tools. `flux_list_models` is a reference tool; it does not verify downstream API access or balance.
-3. If you need a full API check, call `flux_generate_image` with your own valid input after reviewing [current service documentation](https://platform.acedata.cloud/documents/flux-mcp?utm_source=github&utm_medium=referral&utm_campaign=evergreen) and displayed pricing. If the result contains a task ID, call `flux_get_task` on that same ID until terminal success or failure. Do not resubmit the operation just to check progress.
+[Install Flux and run your first workflow](https://github.com/AceDataCloud/MCPs/blob/main/flux/fastgpt/README.md) · [中文图文教程](https://github.com/AceDataCloud/MCPs/blob/main/flux/fastgpt/README_zh_CN.md)
 
-For **401**, check which auth route the client used and whether the token or OAuth session is valid. A **403** may mean an account permission or content moderation failure; read the returned error. Insufficient balance and downstream service failures need their own diagnosis. A listed tool or submitted task does not prove a successful result.
+### Use Flux in Gemini CLI
 
-## Available Tools
+Install the extension with `gemini extensions install https://github.com/AceDataCloud/FluxMCP`. In an interactive Gemini CLI session, run `/mcp auth flux`. Sign in to Ace Data Cloud in your browser and approve access. Return to the session and run `/mcp list` to confirm the connection.
 
-| Tool                   | Description                                            |
-| ---------------------- | ------------------------------------------------------ |
-| `flux_generate_image`  | Generate images from text prompts with model selection |
-| `flux_edit_image`      | Edit existing images with text instructions            |
-| `flux_get_task`        | Query status of a single generation task               |
-| `flux_get_tasks_batch` | Query multiple task statuses at once                   |
-| `flux_list_models`     | List all available Flux models and capabilities        |
-| `flux_list_actions`    | Show all tools and workflow examples                   |
+Ask Gemini to call the reference tool `flux_list_models`. Generation uses your application’s Credits. Submit once, save the task ID and retrieve the original task for the result.
 
-## Available Prompts
+To upgrade an existing installation, run `gemini extensions list`, find the installed name for this repository, then run `gemini extensions update <installed-name>` and start a new session.
 
-| Prompt                        | Description                                  |
-| ----------------------------- | -------------------------------------------- |
-| `flux_image_generation_guide` | Guide for choosing the right tool and model  |
-| `flux_prompt_writing_guide`   | Best practices for writing effective prompts |
-| `flux_workflow_examples`      | Common workflow patterns and examples        |
+### Glama
 
-## Supported Models
-
-| Model              | Quality | Speed  | Size Format         | Best For                |
-| ------------------ | ------- | ------ | ------------------- | ----------------------- |
-| `flux-dev`         | Good    | Fast   | Pixels (256-1440px) | Quick prototyping       |
-| `flux-pro`         | High    | Medium | Pixels (256-1440px) | Production use          |
-| `flux-kontext-pro` | High    | Medium | Aspect ratios       | Image editing           |
-| `flux-kontext-max` | Highest | Slower | Aspect ratios       | Complex editing         |
-| `flux-2-flex`      | High    | Fast   | Aspect ratios       | Flux 2 balanced quality |
-| `flux-2-pro`       | Higher  | Medium | Aspect ratios       | Flux 2 production       |
-| `flux-2-max`       | Highest | Slower | Aspect ratios       | Flux 2 maximum quality  |
-| `flux-2-klein`     | Good    | Fast   | Aspect ratios       | Flux 2 efficient output |
-
-## Usage Examples
-
-### Generate an Image
-
-```
-"Generate a photorealistic mountain landscape at golden hour"
-→ flux_generate_image(prompt="...", model="flux-2-max", size="16:9")
-```
-
-### Edit an Image
-
-```
-"Add sunglasses to the person in this photo"
-→ flux_edit_image(prompt="Add sunglasses", image_url="https://...", size="1:1", model="flux-kontext-pro")
-```
-
-### Check Task Status
-
-```
-"What's the status of my generation?"
-→ flux_get_task(task_id="...")
-```
+[![FluxMCP remote MCP on Glama](https://glama.ai/mcp/connectors/io.github.AceDataCloud/mcp-flux-pro/badges/score.svg)](https://glama.ai/mcp/connectors/io.github.AceDataCloud/mcp-flux-pro)
 
 ## Environment Variables
 
@@ -265,6 +283,20 @@ For **401**, check which auth route the client used and whether the token or OAu
 | `FLUX_REQUEST_TIMEOUT`      | No          | `1800`                      | Request timeout in seconds  |
 | `MCP_SERVER_NAME`           | No          | `flux`                      | MCP server name             |
 | `LOG_LEVEL`                 | No          | `INFO`                      | Logging level               |
+
+## API Reference
+
+This MCP server uses the [AceDataCloud Flux API](https://platform.acedata.cloud?utm_source=github&utm_medium=referral&utm_campaign=evergreen):
+
+- **POST /flux/images** — Generate or edit images
+- **POST /flux/tasks** — Query task status (single or batch)
+
+Full API documentation: [platform.acedata.cloud](https://platform.acedata.cloud?utm_source=github&utm_medium=referral&utm_campaign=evergreen)
+
+## Documentation
+
+<!-- canonical-documentation -->
+[Documentation](https://platform.acedata.cloud/documents/flux-mcp?utm_source=github&utm_medium=referral&utm_campaign=evergreen)
 
 ## Development
 
@@ -305,24 +337,6 @@ pytest --cov=core --cov=tools --cov-report=html
 git config core.hooksPath .githooks
 ```
 
-## API Reference
-
-This MCP server uses the [AceDataCloud Flux API](https://platform.acedata.cloud?utm_source=github&utm_medium=referral&utm_campaign=evergreen):
-
-- **POST /flux/images** — Generate or edit images
-- **POST /flux/tasks** — Query task status (single or batch)
-
-Full API documentation: [platform.acedata.cloud](https://platform.acedata.cloud?utm_source=github&utm_medium=referral&utm_campaign=evergreen)
-
-## Documentation
-
-<!-- canonical-documentation -->
-[Documentation](https://platform.acedata.cloud/documents/flux-mcp?utm_source=github&utm_medium=referral&utm_campaign=evergreen)
-
-## License
-
-MIT License — see [LICENSE](LICENSE) for details.
-
 ## Links
 
 - [AceDataCloud Platform](https://platform.acedata.cloud?utm_source=github&utm_medium=referral&utm_campaign=evergreen)
@@ -330,12 +344,6 @@ MIT License — see [LICENSE](LICENSE) for details.
 - [Flux by Black Forest Labs](https://blackforestlabs.ai/)
 - [PyPI Package](https://pypi.org/project/mcp-flux-pro/)
 
-## FLUX 3 video
+## License
 
-Use `flux_generate_video` with a structured `request` for `t2v`, `i2v`, `v2v` or `draft_enhance`. For example: `{"mode":"t2v","prompt":"Waves at sunset","duration":5,"resolution":"hd","generate_audio":false}`. Image mode requires `keyframes`; video mode requires `start_video`. Draft enhancement uses an owned platform `draft_task_id` and requires the temporary draft cache still to be available.
-
-Video generation uses `POST /flux/videos` with `action=generate` (default) and `mode=t2v/i2v/v2v/draft_enhance`. Each generation mode accepts its own fields. Tools return task IDs asynchronously by default; use `flux_get_task` for the final video. Set `async=false` in the request to wait synchronously.
-
-### Image model constraints
-
-Use aspect ratios such as `1:1` or `16:9` for `flux-2-flex`, `flux-2-pro`, `flux-2-max`, and the Kontext models; pixel dimensions such as `1024x1024` are rejected for these models. `flux-2-klein` supports image generation only and is not an edit model.
+MIT License — see [LICENSE](LICENSE) for details.
