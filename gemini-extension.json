@@ -1,0 +1,30 @@
+{
+  "name": "flux-by-ace-data-cloud",
+  "description": "Use Flux media tools and retrieve original tasks through Ace Data Cloud.",
+  "mcpServers": {
+    "flux": {
+      "httpUrl": "https://flux.mcp.acedata.cloud/mcp",
+      "headers": {
+        "Authorization": "Bearer ${ACEDATACLOUD_FLUX_TOKEN}"
+      },
+      "includeTools": [
+        "flux_list_models",
+        "flux_list_actions",
+        "flux_generate_image",
+        "flux_edit_image",
+        "flux_generate_video",
+        "flux_get_task",
+        "flux_get_tasks_batch"
+      ]
+    }
+  },
+  "settings": [
+    {
+      "name": "Ace Data Cloud Flux API Token",
+      "description": "Create or copy an application API key with Flux access at https://platform.acedata.cloud/console/applications?utm_source=gemini-cli&utm_medium=referral&utm_campaign=evergreen . Paste the raw key.",
+      "envVar": "ACEDATACLOUD_FLUX_TOKEN",
+      "sensitive": true
+    }
+  ],
+  "version": "2026.12.8"
+}

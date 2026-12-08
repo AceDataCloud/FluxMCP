@@ -16,6 +16,12 @@ A [Model Context Protocol (MCP)](https://modelcontextprotocol.io/) server for AI
 
 Generate and edit stunning AI images with Flux models (flux-dev, flux-pro, flux-kontext) directly from Claude, Cursor, or any MCP-compatible client.
 
+## Use Flux in Gemini CLI
+
+Install the extension with `gemini extensions install https://github.com/AceDataCloud/FluxMCP`. On the Gateway's [Applications page](https://platform.acedata.cloud/console/applications?utm_source=pypi&utm_medium=referral&utm_campaign=evergreen), sign in, open **General application** and copy an API key with Flux access. Paste the key at the extension's credential prompt. To change it later, run `gemini extensions config flux-by-ace-data-cloud "Ace Data Cloud Flux API Token"`.
+
+Run `gemini mcp list` to check the hosted connection. Ask Gemini to call the reference tool `flux_list_models`. Generation uses your application’s Credits. Submit once, save the task ID and retrieve the original task for the result.
+
 ## Features
 
 - **Image Generation** - Generate images from text prompts with 8 Flux image models
