@@ -4,9 +4,6 @@
   "mcpServers": {
     "flux": {
       "httpUrl": "https://flux.mcp.acedata.cloud/mcp",
-      "headers": {
-        "Authorization": "Bearer ${ACEDATACLOUD_FLUX_TOKEN}"
-      },
       "includeTools": [
         "flux_list_models",
         "flux_list_actions",
@@ -18,13 +15,5 @@
       ]
     }
   },
-  "settings": [
-    {
-      "name": "Ace Data Cloud Flux API Token",
-      "description": "Create or copy an application API key with Flux access at https://platform.acedata.cloud/console/applications?utm_source=gemini-cli&utm_medium=referral&utm_campaign=evergreen . Paste the raw key.",
-      "envVar": "ACEDATACLOUD_FLUX_TOKEN",
-      "sensitive": true
-    }
-  ],
-  "version": "2026.12.8"
+  "version": "2026.12.8.3"
 }
