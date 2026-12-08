@@ -1,5 +1,7 @@
 # FluxMCP
 
+Using FastGPT? [Install Flux and run your first workflow](https://github.com/AceDataCloud/MCPs/blob/main/flux/fastgpt/README.md) · [中文图文教程](https://github.com/AceDataCloud/MCPs/blob/main/flux/fastgpt/README_zh_CN.md)
+
 [![FluxMCP remote MCP on Glama](https://glama.ai/mcp/connectors/io.github.AceDataCloud/mcp-flux-pro/badges/score.svg)](https://glama.ai/mcp/connectors/io.github.AceDataCloud/mcp-flux-pro)
 
 <!-- mcp-name: io.github.AceDataCloud/mcp-flux-pro -->
