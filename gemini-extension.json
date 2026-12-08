@@ -1,6 +1,6 @@
 {
-  "name": "flux-by-ace-data-cloud",
-  "description": "Use Flux media tools and retrieve original tasks through Ace Data Cloud.",
+  "name": "flux",
+  "description": "Generate and edit Flux images, generate videos, and retrieve the original task.",
   "mcpServers": {
     "flux": {
       "httpUrl": "https://flux.mcp.acedata.cloud/mcp",
@@ -15,5 +15,5 @@
       ]
     }
   },
-  "version": "2026.12.8.3"
+  "version": "2026.12.8.4"
 }
