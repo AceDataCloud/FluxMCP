@@ -4,7 +4,7 @@ from core.server import mcp
 from core.tool_annotations import READ
 
 
-@mcp.tool(annotations=READ)
+@mcp.tool(annotations=READ.model_copy(update={"title": "List Flux models"}))
 async def flux_list_models() -> str:
     """List all available Flux models and their capabilities.
 
@@ -76,7 +76,7 @@ Recommendations:
 """
 
 
-@mcp.tool(annotations=READ)
+@mcp.tool(annotations=READ.model_copy(update={"title": "List Flux actions"}))
 async def flux_list_actions() -> str:
     """List all available Flux tools and their use cases.
 

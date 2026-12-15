@@ -8,7 +8,7 @@ from core.tool_annotations import EXTERNAL_WRITE
 from core.video_types import FluxVideoRequest
 
 
-@mcp.tool(annotations=EXTERNAL_WRITE)
+@mcp.tool(annotations=EXTERNAL_WRITE.model_copy(update={"title": "Generate a video"}))
 async def flux_generate_video(request: FluxVideoRequest) -> str:
     """Generate text/image/video-to-video or enhance an owned temporary draft. Poll flux_get_task."""
     result = await client.request(

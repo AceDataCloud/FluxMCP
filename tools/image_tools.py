@@ -24,7 +24,7 @@ def _validate_size(model: str, size: str) -> None:
         raise ValueError(f"{model} requires a supported aspect ratio, such as 1:1 or 16:9")
 
 
-@mcp.tool(annotations=EXTERNAL_WRITE)
+@mcp.tool(annotations=EXTERNAL_WRITE.model_copy(update={"title": "Generate an image"}))
 async def flux_generate_image(
     prompt: Annotated[
         str,
@@ -104,7 +104,7 @@ async def flux_generate_image(
     return format_image_result(result)
 
 
-@mcp.tool(annotations=EXTERNAL_WRITE)
+@mcp.tool(annotations=EXTERNAL_WRITE.model_copy(update={"title": "Edit an image"}))
 async def flux_edit_image(
     prompt: Annotated[
         str,
